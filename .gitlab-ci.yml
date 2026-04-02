@@ -1,0 +1,35 @@
+image: python:3.11-slim
+
+# 2. Описываем этапы (stages) — они идут строго друг за другом
+stages:
+  - install
+  - test
+
+# 3. Кэшируем установленные библиотеки, чтобы не качать их каждый раз
+cache:
+  paths:
+    - .cache/pip
+    - venv/
+
+# 4. Первая джоба: установка зависимостей
+install_dependencies:
+  stage: install
+  script:
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install -r requirements.txt
+  artifacts:
+    paths:
+      - venv/
+    expire_in: 1 hour
+
+# 5. Вторая джоба: запуск тестов
+run_tests:
+  stage: test
+  script:
+    - source venv/bin/activate
+    - pytest tests/ --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
